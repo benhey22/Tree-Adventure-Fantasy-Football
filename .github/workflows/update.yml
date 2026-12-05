@@ -2,8 +2,9 @@ name: Update league site
 
 on:
   schedule:
-    - cron: '0 10 * * *'
-    - cron: '30 3 * * 1,2,5'
+    - cron: '0 10 * * *'          # every morning
+    - cron: '*/20 17-23 * * 0'    # Sunday afternoon and evening (US Eastern), every 20 minutes
+    - cron: '*/20 0-5 * * 1,2,5'  # Thursday, Sunday and Monday nights (US Eastern), every 20 minutes
   workflow_dispatch:
 
 permissions:
