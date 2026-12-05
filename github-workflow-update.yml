@@ -1,0 +1,44 @@
+name: Update league site
+
+on:
+  schedule:
+    - cron: '0 10 * * *'       # every day, 10:00 UTC
+    - cron: '30 3 * * 1,2,5'   # extra refresh after Thursday, Sunday and Monday night games
+  workflow_dispatch:           # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - name: Pull ESPN data and rebuild numbers
+        run: python update.py
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          SWID: ${{ secrets.SWID }}
+      - name: Stage the site
+        run: |
+          mkdir _site
+          cp index.html data.json _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
